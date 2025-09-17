@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trình chỉnh sửa ảnh Nano-Banana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍌</text></svg>">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .loader, #assistant-loader {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+         #assistant-loader {
+            width: 20px; height: 20px;
+            border-width: 2px;
+            border-color: #6366f1;
+            border-top-color: transparent;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .upload-box {
+            border: 2px dashed #d1d5db; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #f9fafb;
+        }
+        .dark .upload-box { background-color: #1f2937; border-color: #4b5563; }
+        .upload-box:hover, .upload-box.dragover { 
+            border-color: #6366f1; 
+            background-color: #eef2ff; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .dark .upload-box:hover, .dark .upload-box.dragover { background-color: #374151; border-color: #818cf8; }
+        
+        .btn-primary {
+            background-image: linear-gradient(to right, #6366f1, #8b5cf6);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 10px 20px -10px #6366f1;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background-color: #f3f4f6; color: #4b5563;
+        }
+        .dark .btn-secondary { background-color: #374151; color: #d1d5db; }
+        .btn-secondary:hover { background-color: #e5e7eb; transform: translateY(-1px); }
+        .dark .btn-secondary:hover { background-color: #4b5563; }
+
+        :focus-visible { outline: 3px solid #818cf8; outline-offset: 2px; border-radius: 8px; }
+        .transition-all { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex items-center justify-center min-h-screen p-4 transition-all">
+    <div class="container mx-auto max-w-5xl w-full">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl shadow-gray-200/50 dark:shadow-black/20 p-6 md:p-8 transition-all">
+            <header class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 dark:text-white flex items-center justify-center gap-3">
+                    <svg class="w-10 h-10 text-yellow-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"></path></svg>
+                    <span>Studio Sáng tạo Nano-Banana</span>
+                </h1>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 max-w-2xl mx-auto">Kết hợp nhiều hình ảnh để AI biến ý tưởng của bạn thành kiệt tác.</p>
+            </header>
+
+            <main>
+                <div class="mb-6">
+                    <label class="font-semibold text-lg mb-3 block text-gray-700 dark:text-gray-300">1. Tải lên hình ảnh nguồn</label>
+                    <label for="multi-input" id="multi-upload-box" class="upload-box rounded-xl flex items-center justify-center w-full min-h-[10rem] cursor-pointer p-4">
+                        <div class="upload-prompt text-center text-gray-500 dark:text-gray-400">
+                            <svg class="w-12 h-12 mx-auto mb-3 text-gray-400 dark:text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+                            <span class="font-semibold">Nhấn hoặc kéo thả ảnh vào đây</span>
+                            <p class="text-xs mt-1">Hỗ trợ tải lên nhiều ảnh cùng lúc</p>
+                        </div>
+                    </label>
+                    <input type="file" id="multi-input" accept="image/*" class="hidden" multiple>
+                    <div id="image-preview-grid" class="mt-4 grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-4"></div>
+                </div>
+
+                <div class="mb-6">
+                    <label for="prompt-input" class="font-semibold text-lg mb-3 block text-gray-700 dark:text-gray-300">2. Mô tả ý tưởng của bạn</label>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                        <div class="md:col-span-3 relative">
+                            <input type="text" id="prompt-input" placeholder="Ví dụ: một phi hành gia đang cưỡi ngựa trên sao Hỏa..." class="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-base rounded-lg focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-500/50 block w-full p-4 transition-all pr-12" required>
+                            <button id="assistant-btn" title="Trợ lý sáng tạo (Nâng cấp mô tả)" class="absolute top-1/2 right-2 -translate-y-1/2 text-gray-500 hover:text-indigo-500 dark:text-gray-400 dark:hover:text-indigo-400 transition-all disabled:text-gray-300 disabled:cursor-not-allowed dark:disabled:text-gray-600 p-2 rounded-lg hover:bg-indigo-100 dark:hover:bg-gray-600">
+                                <svg id="assistant-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                </svg>
+                                <div id="assistant-loader" class="hidden"></div>
+                            </button>
+                        </div>
+                        <div>
+                             <select id="num-results-select" class="bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-900 dark:text-white text-base rounded-lg focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-500/50 block w-full p-4 transition-all">
+                                <option value="1" selected>1 kết quả</option>
+                                <option value="2">2 kết quả</option>
+                                <option value="4">4 kết quả</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                 <div id="suggestion-container" class="mb-8 flex flex-wrap gap-2">
+                    <button class="btn-secondary text-sm font-medium py-1.5 px-4 rounded-full transition-all">Ghép các đối tượng</button>
+                    <button class="btn-secondary text-sm font-medium py-1.5 px-4 rounded-full transition-all">Tạo poster phim</button>
+                    <button class="btn-secondary text-sm font-medium py-1.5 px-4 rounded-full transition-all">Ảnh quảng cáo</button>
+                </div>
+
+                <button id="generate-btn" class="w-full btn-primary text-white font-bold text-lg py-4 px-6 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg shadow-indigo-500/20">
+                    Sáng tạo
+                </button>
+
+                <div id="result-container" class="mt-8 w-full min-h-[24rem] md:min-h-[32rem] bg-gray-100 dark:bg-gray-900/50 rounded-xl flex items-center justify-center overflow-hidden border border-gray-200 dark:border-gray-700 relative p-2 md:p-4">
+                    <div id="loading-overlay" class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex-col items-center justify-center hidden z-10">
+                        <div class="loader"></div>
+                        <p class="text-white mt-4 font-semibold text-lg">AI đang sáng tạo...</p>
+                    </div>
+                    <div id="result-gallery" class="w-full h-full grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                    <p id="result-placeholder" class="text-gray-500 dark:text-gray-400 p-4 text-center">Kết quả sẽ hiển thị ở đây</p>
+                    <p id="error-message" class="text-red-500 hidden p-4 text-center"></p>
+                </div>
+                
+                <div class="flex items-center justify-center flex-wrap gap-4 mt-4">
+                    <!-- Download Button Dropdown -->
+                    <div class="relative inline-block text-left" id="download-container">
+                        <div>
+                            <button type="button" id="download-toggle-btn" class="flex items-center gap-2 btn-secondary font-bold py-2 px-5 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                                <span>Tải xuống</span>
+                                <svg class="ml-1 -mr-1 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="download-options" class="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white dark:bg-gray-700 ring-1 ring-black ring-opacity-5 hidden focus:outline-none z-20">
+                            <div class="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu">
+                                <a href="#" class="download-option text-gray-700 dark:text-gray-200 block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600" role="menuitem" data-size="original">Kích thước gốc</a>
+                                <a href="#" class="download-option text-gray-700 dark:text-gray-200 block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600" role="menuitem" data-size="1920">Full HD (1920px)</a>
+                                <a href="#" class="download-option text-gray-700 dark:text-gray-200 block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600" role="menuitem" data-size="3840">4K (3840px)</a>
+                                <a href="#" class="download-option text-gray-700 dark:text-gray-200 block px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600" role="menuitem" data-size="7680">8K (7680px)</a>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="clear-btn" class="flex items-center gap-2 btn-secondary font-bold py-2 px-5 rounded-lg transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd" /></svg>
+                        Xóa tất cả
+                    </button>
+                </div>
+
+                <div id="history-section" class="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700 hidden">
+                    <div class="flex justify-between items-center mb-4">
+                         <h2 class="text-2xl font-semibold text-gray-800 dark:text-white">Lịch sử sáng tạo</h2>
+                         <button id="clear-history-btn" class="text-sm text-red-500 hover:text-red-700 dark:hover:text-red-400 font-medium">Xóa lịch sử</button>
+                    </div>
+                    <div id="history-gallery" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+                     <p id="history-empty" class="text-center text-gray-500 dark:text-gray-400 py-8 hidden">Các tác phẩm của bạn sẽ xuất hiện ở đây.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const elements = {
+            multiInput: document.getElementById('multi-input'),
+            multiUploadBox: document.getElementById('multi-upload-box'),
+            imagePreviewGrid: document.getElementById('image-preview-grid'),
+            promptInput: document.getElementById('prompt-input'),
+            assistantBtn: document.getElementById('assistant-btn'),
+            assistantIcon: document.getElementById('assistant-icon'),
+            assistantLoader: document.getElementById('assistant-loader'),
+            numResultsSelect: document.getElementById('num-results-select'),
+            generateBtn: document.getElementById('generate-btn'),
+            downloadContainer: document.getElementById('download-container'),
+            downloadToggleBtn: document.getElementById('download-toggle-btn'),
+            downloadOptions: document.getElementById('download-options'),
+            clearBtn: document.getElementById('clear-btn'),
+            clearHistoryBtn: document.getElementById('clear-history-btn'),
+            loadingOverlay: document.getElementById('loading-overlay'),
+            resultContainer: document.getElementById('result-container'),
+            resultGallery: document.getElementById('result-gallery'),
+            resultPlaceholder: document.getElementById('result-placeholder'),
+            errorMessage: document.getElementById('error-message'),
+            historySection: document.getElementById('history-section'),
+            historyGallery: document.getElementById('history-gallery'),
+            historyEmpty: document.getElementById('history-empty'),
+            suggestionContainer: document.getElementById('suggestion-container')
+        };
+
+        let uploadedImagesData = [];
+        let imageHistory = [];
+        let selectedImageUrl = null;
+
+        const checkInputs = () => {
+            const promptHasText = elements.promptInput.value.trim() !== '';
+            elements.generateBtn.disabled = !(uploadedImagesData.length > 0 && promptHasText);
+            elements.assistantBtn.disabled = !promptHasText;
+        };
+        
+        const checkActionButtons = () => {
+             elements.downloadToggleBtn.disabled = !selectedImageUrl;
+        }
+
+        const renderImagePreviews = () => {
+            elements.imagePreviewGrid.innerHTML = '';
+            uploadedImagesData.forEach(imgData => {
+                const thumbContainer = document.createElement('div');
+                thumbContainer.className = 'relative w-full aspect-square rounded-lg overflow-hidden shadow-md';
+                
+                const img = document.createElement('img');
+                img.src = `data:${imgData.mimeType};base64,${imgData.data}`;
+                img.className = 'w-full h-full object-cover';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.innerHTML = '&times;';
+                removeBtn.className = 'absolute top-1 right-1 bg-black bg-opacity-50 text-white rounded-full w-6 h-6 flex items-center justify-center text-lg font-bold hover:bg-red-500 transition-all';
+                removeBtn.onclick = () => {
+                    uploadedImagesData = uploadedImagesData.filter(item => item.id !== imgData.id);
+                    renderImagePreviews();
+                    checkInputs();
+                };
+
+                thumbContainer.appendChild(img);
+                thumbContainer.appendChild(removeBtn);
+                elements.imagePreviewGrid.appendChild(thumbContainer);
+            });
+        };
+
+        const handleImageUpload = (files) => {
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64Data = reader.result.split(',')[1];
+                    uploadedImagesData.push({
+                        id: Date.now() + Math.random(),
+                        mimeType: file.type,
+                        data: base64Data
+                    });
+                    renderImagePreviews();
+                    checkInputs();
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        const reuseImageFromHistory = (dataUrl) => {
+            const parts = dataUrl.split(',');
+            const mimeType = parts[0].match(/:(.*?);/)[1];
+            const base64Data = parts[1];
+            
+            uploadedImagesData.push({
+                id: Date.now() + Math.random(),
+                mimeType: mimeType,
+                data: base64Data
+            });
+            renderImagePreviews();
+            checkInputs();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        
+        const generateImage = async (retries = 3, delay = 1000) => {
+            if (uploadedImagesData.length === 0 || !elements.promptInput.value) {
+                showError("Vui lòng tải lên ít nhất một ảnh và nhập mô tả.");
+                return;
+            }
+            setLoading(true);
+            const numResults = parseInt(elements.numResultsSelect.value, 10);
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+            
+            const imageParts = uploadedImagesData.map(img => ({ inlineData: { mimeType: img.mimeType, data: img.data } }));
+            const payload = { 
+                contents: [{ parts: [{ text: elements.promptInput.value }, ...imageParts] }], 
+                generationConfig: { 
+                    responseModalities: ['IMAGE'],
+                    candidateCount: numResults 
+                } 
+            };
+
+            try {
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) {
+                    if (response.status === 429 && retries > 0) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return generateImage(retries - 1, delay * 2);
+                    }
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || `Lỗi HTTP: ${response.status}`);
+                }
+                const result = await response.json();
+                if (!result.candidates || result.candidates.length === 0) {
+                    throw new Error("Không nhận được dữ liệu hình ảnh từ API. Hãy thử lại với chỉ dẫn khác hoặc hình ảnh khác.");
+                }
+                displayResults(result.candidates);
+            } catch (error) {
+                showError(error.message || "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        const enhancePrompt = async () => {
+            const originalPrompt = elements.promptInput.value.trim();
+            if (!originalPrompt) return;
+
+            elements.assistantIcon.classList.add('hidden');
+            elements.assistantLoader.classList.remove('hidden');
+            elements.assistantBtn.disabled = true;
+
+            const systemPrompt = `Bạn là một chuyên gia viết prompt cho AI tạo ảnh. Nhiệm vụ của bạn là nhận một ý tưởng đơn giản từ người dùng và viết lại nó thành một prompt chi tiết, giàu trí tưởng tượng và mô tả trực quan bằng tiếng Việt. Hãy tập trung vào việc mô tả cảnh, ánh sáng, phong cách, và bố cục. Giữ câu trả lời ngắn gọn và chỉ trả về prompt đã được viết lại, không thêm bất kỳ văn bản hay giải thích nào khác.`;
+            const userQuery = `Hãy nâng cấp prompt sau đây: "${originalPrompt}"`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+                if (!response.ok) throw new Error("Lỗi khi kết nối với Trợ lý sáng tạo.");
+
+                const result = await response.json();
+                const enhancedText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (enhancedText) {
+                    elements.promptInput.value = enhancedText.trim().replace(/^"|"$/g, ''); // Remove quotes if API adds them
+                } else {
+                    throw new Error("Trợ lý sáng tạo không trả về kết quả.");
+                }
+
+            } catch (error) {
+                console.error("Lỗi Trợ lý sáng tạo:", error);
+                // Visual feedback for error
+                elements.promptInput.classList.add('ring-2', 'ring-red-500');
+                setTimeout(() => {
+                    elements.promptInput.classList.remove('ring-2', 'ring-red-500');
+                }, 2000);
+            } finally {
+                elements.assistantIcon.classList.remove('hidden');
+                elements.assistantLoader.classList.add('hidden');
+                checkInputs();
+            }
+        };
+        
+        const setLoading = (isLoading) => {
+            elements.generateBtn.disabled = isLoading;
+            elements.loadingOverlay.classList.toggle('hidden', !isLoading);
+            elements.loadingOverlay.classList.toggle('flex', isLoading);
+            if (isLoading) {
+                elements.resultGallery.innerHTML = '';
+                elements.resultPlaceholder.classList.add('hidden');
+                elements.errorMessage.classList.add('hidden');
+            }
+        };
+        
+        const displayResults = (candidates) => {
+            elements.resultGallery.innerHTML = '';
+            elements.resultPlaceholder.classList.add('hidden');
+            elements.errorMessage.classList.add('hidden');
+            
+            elements.resultGallery.className = `w-full h-full grid gap-2 md:gap-4 ${candidates.length > 1 ? 'grid-cols-2' : 'grid-cols-1 place-items-center'}`;
+
+            candidates.forEach((candidate, index) => {
+                const base64Data = candidate?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                if (!base64Data) return;
+
+                const imageUrl = `data:image/png;base64,${base64Data}`;
+                const imgContainer = document.createElement('div');
+                imgContainer.className = `w-full h-full aspect-square rounded-lg overflow-hidden cursor-pointer ring-4 ring-transparent transition-all hover:ring-indigo-300 dark:hover:ring-indigo-500/70 ${candidates.length === 1 ? 'max-w-md' : ''}`;
+                const img = document.createElement('img');
+                img.src = imageUrl;
+                img.className = 'w-full h-full object-cover';
+                imgContainer.appendChild(img);
+                
+                imgContainer.onclick = () => {
+                    document.querySelectorAll('#result-gallery > div').forEach(el => el.classList.remove('ring-indigo-500'));
+                    imgContainer.classList.add('ring-indigo-500');
+                    selectedImageUrl = imageUrl;
+                    checkActionButtons();
+                };
+
+                elements.resultGallery.appendChild(imgContainer);
+
+                if (index === 0) {
+                    imgContainer.classList.add('ring-indigo-500');
+                    selectedImageUrl = imageUrl;
+                    updateHistory(imageUrl);
+                }
+            });
+            checkActionButtons();
+        };
+
+        const showError = (message) => {
+            elements.resultGallery.innerHTML = '';
+            elements.resultPlaceholder.classList.add('hidden');
+            elements.errorMessage.textContent = message;
+            elements.errorMessage.classList.remove('hidden');
+            selectedImageUrl = null;
+            checkActionButtons();
+        };
+
+        const updateHistory = (newImageUrl) => {
+            if (imageHistory.includes(newImageUrl)) return;
+            imageHistory.unshift(newImageUrl);
+            if (imageHistory.length > 8) imageHistory.pop();
+            localStorage.setItem('nanoBananaHistory', JSON.stringify(imageHistory));
+            renderHistory();
+        };
+
+        const renderHistory = () => {
+            const hasHistory = imageHistory.length > 0;
+            elements.historySection.classList.toggle('hidden', !hasHistory);
+            elements.historyEmpty.classList.toggle('hidden', hasHistory);
+            elements.historyGallery.innerHTML = '';
+            if (hasHistory) {
+                imageHistory.forEach(url => {
+                    const imgContainer = document.createElement('div');
+                    imgContainer.className = 'relative group w-full aspect-square bg-gray-200 dark:bg-gray-700 rounded-lg overflow-hidden shadow-lg shadow-gray-200/50 dark:shadow-black/20';
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = "Ảnh đã tạo";
+                    img.className = "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105";
+                    img.onclick = () => {
+                        displayResults([{ content: { parts: [{ inlineData: { data: url.split(',')[1] } }] } }]);
+                    };
+
+                    const reuseBtn = document.createElement('button');
+                    reuseBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 110 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" /></svg>`;
+                    reuseBtn.className = 'absolute top-2 right-2 bg-black bg-opacity-60 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold hover:bg-indigo-500 transition-all opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100';
+                    reuseBtn.title = 'Sử dụng lại ảnh này';
+                    reuseBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        reuseImageFromHistory(url);
+                    };
+
+                    imgContainer.appendChild(img);
+                    imgContainer.appendChild(reuseBtn);
+                    elements.historyGallery.appendChild(imgContainer);
+                });
+            }
+        };
+
+        const downloadUpscaledImage = (targetSize) => {
+            if (!selectedImageUrl) return;
+
+            const buttonSpan = elements.downloadToggleBtn.querySelector('span');
+            const originalButtonText = buttonSpan.textContent;
+            buttonSpan.textContent = 'Đang xử lý...';
+            elements.downloadToggleBtn.disabled = true;
+
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+
+                let finalWidth, finalHeight;
+
+                if (targetSize === 'original') {
+                    finalWidth = img.naturalWidth;
+                    finalHeight = img.naturalHeight;
+                } else {
+                    const size = parseInt(targetSize, 10);
+                    const aspectRatio = img.naturalWidth / img.naturalHeight;
+                    if (aspectRatio >= 1) { // Ảnh ngang hoặc vuông
+                        finalWidth = size;
+                        finalHeight = Math.round(finalWidth / aspectRatio);
+                    } else { // Ảnh dọc
+                        finalHeight = size;
+                        finalWidth = Math.round(finalHeight * aspectRatio);
+                    }
+                }
+                
+                canvas.width = finalWidth;
+                canvas.height = finalHeight;
+
+                ctx.drawImage(img, 0, 0, finalWidth, finalHeight);
+
+                const dataUrl = canvas.toDataURL('image/png');
+                
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = `nano-banana-${targetSize}px-${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                buttonSpan.textContent = originalButtonText;
+                elements.downloadToggleBtn.disabled = false;
+            };
+            img.onerror = () => {
+                showError("Lỗi khi tải ảnh để thay đổi kích thước.");
+                buttonSpan.textContent = originalButtonText;
+                elements.downloadToggleBtn.disabled = false;
+            };
+            img.src = selectedImageUrl;
+        };
+        
+        const clearAll = () => {
+            uploadedImagesData = [];
+            renderImagePreviews();
+            elements.multiInput.value = '';
+            elements.promptInput.value = '';
+            elements.resultGallery.innerHTML = '';
+            elements.resultPlaceholder.classList.remove('hidden');
+            elements.errorMessage.classList.add('hidden');
+            selectedImageUrl = null;
+            checkInputs();
+            checkActionButtons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedHistory = localStorage.getItem('nanoBananaHistory');
+            if (savedHistory) imageHistory = JSON.parse(savedHistory);
+            renderHistory();
+            checkInputs();
+            checkActionButtons();
+        });
+        
+        elements.multiInput.addEventListener('change', (e) => handleImageUpload(e.target.files));
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            elements.multiUploadBox.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+        });
+        elements.multiUploadBox.addEventListener('dragover', () => elements.multiUploadBox.classList.add('dragover'));
+        elements.multiUploadBox.addEventListener('dragleave', () => elements.multiUploadBox.classList.remove('dragover'));
+        elements.multiUploadBox.addEventListener('drop', e => {
+            elements.multiUploadBox.classList.remove('dragover');
+            handleImageUpload(e.dataTransfer.files);
+        });
+
+        elements.promptInput.addEventListener('input', checkInputs);
+        elements.generateBtn.addEventListener('click', () => generateImage());
+        elements.assistantBtn.addEventListener('click', enhancePrompt);
+
+        elements.downloadToggleBtn.addEventListener('click', () => {
+            if (!elements.downloadToggleBtn.disabled) {
+                elements.downloadOptions.classList.toggle('hidden');
+            }
+        });
+
+        elements.downloadOptions.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (e.target.classList.contains('download-option')) {
+                const size = e.target.dataset.size;
+                downloadUpscaledImage(size);
+                elements.downloadOptions.classList.add('hidden');
+            }
+        });
+
+        window.addEventListener('click', (e) => {
+            if (!elements.downloadContainer.contains(e.target)) {
+                elements.downloadOptions.classList.add('hidden');
+            }
+        });
+
+
+        elements.clearBtn.addEventListener('click', clearAll);
+        elements.suggestionContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('btn-secondary')) {
+                elements.promptInput.value = e.target.textContent;
+                checkInputs();
+            }
+        });
+        elements.clearHistoryBtn.addEventListener('click', () => {
+            if (confirm('Bạn có chắc muốn xóa toàn bộ lịch sử sáng tạo?')) {
+                imageHistory = [];
+                localStorage.removeItem('nanoBananaHistory');
+                renderHistory();
+            }
+        });
+
+    </script>
+</body>
+</html>
+
